@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Sonarr and Radarr: a beginner's guide</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:860px;margin:2rem auto;padding:0 1.2rem;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6;color:#1f2328;background:#fff}
+  h1,h2,h3,h4{line-height:1.25;margin-top:1.8em}
+  h1{border-bottom:2px solid #d0d7de;padding-bottom:.3em}
+  h2{border-bottom:1px solid #d0d7de;padding-bottom:.3em}
+  code{background:#f3f4f6;padding:.15em .35em;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:1em;overflow-x:auto}
+  pre code{background:none;padding:0}
+  table{border-collapse:collapse;width:100%;margin:1em 0}
+  th,td{border:1px solid #d0d7de;padding:.45em .7em;text-align:left;vertical-align:top}
+  th{background:#f6f8fa}
+  blockquote{margin:1em 0;padding:.5em 1em;border-left:4px solid #0969da;background:#f0f6ff;color:#1f2328}
+  a{color:#0969da}
+  nav#TOC{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:.8em 1.2em;margin:1.5em 0}
+  @media (prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}code,pre,th,nav#TOC{background:#161b22}th,td,pre,nav#TOC,h1,h2{border-color:#30363d}blockquote{background:#10213a;color:#e6edf3}a{color:#4493f8}}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#automatic-tv-and-movie-downloads-with-sonarr-and-radarr-a-beginners-guide"
+id="toc-automatic-tv-and-movie-downloads-with-sonarr-and-radarr-a-beginners-guide">Automatic
+TV and movie downloads with Sonarr and Radarr: a beginner's guide</a>
+<ul>
+<li><a href="#contents" id="toc-contents">Contents</a></li>
+<li><a href="#1-what-youre-building" id="toc-1-what-youre-building">1.
+What you're building</a></li>
+<li><a href="#2-what-you-need-before-you-start"
+id="toc-2-what-you-need-before-you-start">2. What you need before you
+start</a></li>
+<li><a href="#3-install-docker" id="toc-3-install-docker">3. Install
+Docker</a></li>
+<li><a href="#4-make-the-folders-and-why-the-layout-matters"
+id="toc-4-make-the-folders-and-why-the-layout-matters">4. Make the
+folders (and why the layout matters)</a></li>
+<li><a href="#5-find-your-user-id-and-group-id"
+id="toc-5-find-your-user-id-and-group-id">5. Find your user ID and group
+ID</a></li>
+<li><a href="#6-write-the-setup-file" id="toc-6-write-the-setup-file">6.
+Write the setup file</a></li>
+<li><a href="#7-path-a-usenet" id="toc-7-path-a-usenet">7. Path A:
+Usenet</a></li>
+<li><a href="#8-path-b-torrents-behind-a-vpn"
+id="toc-8-path-b-torrents-behind-a-vpn">8. Path B: Torrents behind a
+VPN</a></li>
+<li><a href="#9-start-everything" id="toc-9-start-everything">9. Start
+everything</a></li>
+<li><a href="#10-set-up-each-app-in-your-browser"
+id="toc-10-set-up-each-app-in-your-browser">10. Set up each app in your
+browser</a></li>
+<li><a href="#11-add-your-first-show-and-movie"
+id="toc-11-add-your-first-show-and-movie">11. Add your first show and
+movie</a></li>
+<li><a href="#12-checking-it-works" id="toc-12-checking-it-works">12.
+Checking it works</a></li>
+<li><a href="#13-keeping-it-updated" id="toc-13-keeping-it-updated">13.
+Keeping it updated</a></li>
+<li><a href="#14-troubleshooting" id="toc-14-troubleshooting">14.
+Troubleshooting</a></li>
+<li><a href="#15-glossary" id="toc-15-glossary">15. Glossary</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="automatic-tv-and-movie-downloads-with-sonarr-and-radarr-a-beginners-guide">Automatic
+TV and movie downloads with Sonarr and Radarr: a beginner's guide</h1>
+<p>This guide sets up a small group of free programs that find,
+download, rename and file TV shows and movies for you. It assumes you
+have never used Docker, Sonarr or Radarr before. Follow it top to
+bottom.</p>
+<blockquote>
+<p>Only use this for content you have the right to download.</p>
+</blockquote>
+<p>There are two ways to download, and the guide covers both:</p>
+<ul>
+<li><strong>Path A, Usenet:</strong> a paid service. Fast and reliable,
+no VPN needed.</li>
+<li><strong>Path B, torrents:</strong> free, but you should run it
+through a paid VPN.</li>
+</ul>
+<p>You can set up one or both. Read sections 1 to 6 whichever path you
+pick, then follow section 7 (Usenet) or section 8 (torrents), then
+section 9 onward.</p>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol type="1">
+<li>What you're building</li>
+<li>What you need before you start</li>
+<li>Install Docker</li>
+<li>Make the folders (and why the layout matters)</li>
+<li>Find your user ID and group ID</li>
+<li>Write the setup file</li>
+<li>Path A: Usenet</li>
+<li>Path B: Torrents behind a VPN</li>
+<li>Start everything</li>
+<li>Set up each app in your browser</li>
+<li>Add your first show and movie</li>
+<li>Checking it works</li>
+<li>Keeping it updated</li>
+<li>Troubleshooting</li>
+<li>Glossary</li>
+</ol>
+<hr />
+<h2 id="1-what-youre-building">1. What you're building</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Program</th>
+<th>What it does, in plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Sonarr</strong></td>
+<td>Keeps a list of TV shows you want. When a new episode comes out, it
+finds it, sends it to the downloader, then renames it and puts it in
+your TV folder.</td>
+</tr>
+<tr class="even">
+<td><strong>Radarr</strong></td>
+<td>Same as Sonarr, but for movies.</td>
+</tr>
+<tr class="odd">
+<td><strong>Prowlarr</strong></td>
+<td>Keeps your list of "indexers" (search sites, see below) in one place
+and shares them with Sonarr and Radarr, so you only set them up
+once.</td>
+</tr>
+<tr class="even">
+<td><strong>SABnzbd</strong> <em>(Path A)</em></td>
+<td>The downloader for Usenet.</td>
+</tr>
+<tr class="odd">
+<td><strong>qBittorrent</strong> <em>(Path B)</em></td>
+<td>The downloader for torrents.</td>
+</tr>
+<tr class="even">
+<td><strong>Gluetun</strong> <em>(Path B)</em></td>
+<td>A VPN program. qBittorrent is locked inside it, so its traffic can
+only go through the VPN. If the VPN drops, qBittorrent stops instead of
+leaking your real address.</td>
+</tr>
+<tr class="odd">
+<td><strong>A media player</strong> <em>(optional)</em></td>
+<td>Jellyfin, Plex or Emby plays the finished files on your TV, phone or
+computer. This guide shows how to connect one, but doesn't install
+it.</td>
+</tr>
+</tbody>
+</table>
+<p>How a download happens:</p>
+<ol type="1">
+<li>You add a show to <strong>Sonarr</strong>.</li>
+<li>Sonarr asks the indexers (through <strong>Prowlarr</strong>) whether
+a copy exists.</li>
+<li>Sonarr picks the best match and sends it to the
+<strong>downloader</strong>.</li>
+<li>The downloader saves it into a downloads folder.</li>
+<li>Sonarr sees it finished, renames it nicely
+(<code>Show Name - S01E01 - Episode Title.mkv</code>) and puts it in
+your TV folder.</li>
+<li>Your media player shows the new episode.</li>
+</ol>
+<p>All of these programs run in the background and you control them from
+a web page in your browser.</p>
+<hr />
+<h2 id="2-what-you-need-before-you-start">2. What you need before you
+start</h2>
+<p><strong>A computer that stays on.</strong> An old desktop, a mini PC
+or a home server is ideal. Linux (Ubuntu is the easiest) is recommended.
+Windows works too (see section 3.2) but is fussier.</p>
+<p><strong>Enough disk space.</strong> A TV episode is usually 1 to 4
+GB, a movie 4 to 15 GB. A few terabytes go a long way.</p>
+<p><strong>For Path A (Usenet), two paid accounts:</strong></p>
+<ul>
+<li>A <strong>Usenet provider.</strong> This is the service that
+actually stores the files and lets you download them. You pay a monthly
+fee or buy a "block" of data. They give you a server address, a port, a
+username, a password and a number of connections.</li>
+<li>At least one <strong>Usenet indexer.</strong> Usenet has no search
+of its own; an indexer is a search site for it. Most charge a small
+yearly fee, and some are invite-only. They give you an <strong>API
+key</strong> (a long password for programs to use).</li>
+</ul>
+<p>Think of it like this: the provider is the library, the indexer is
+the catalog.</p>
+<p><strong>For Path B (torrents):</strong></p>
+<ul>
+<li>A <strong>VPN service</strong> that Gluetun supports (Gluetun's wiki
+lists them: Mullvad, ProtonVPN, AirVPN, PIA, Windscribe and many more).
+Without a VPN, everyone sharing the same torrent can see your home
+internet address, and your internet provider may send you warning
+letters.</li>
+<li>Ideally a VPN that offers <strong>port forwarding</strong>. It's
+optional, but downloads are much faster with it.</li>
+<li><strong>Torrent sites (trackers)</strong> to search. You'll add
+these in Prowlarr later.</li>
+</ul>
+<hr />
+<h2 id="3-install-docker">3. Install Docker</h2>
+<h3 id="what-docker-is">What Docker is</h3>
+<p>Normally, installing a program means installing it plus everything it
+depends on, straight onto your computer. <strong>Docker</strong> runs
+each program in its own sealed box, called a <strong>container</strong>,
+with everything it needs already inside. That means:</p>
+<ul>
+<li>No messy installs, and programs can't conflict with each other.</li>
+<li>Removing something is just deleting its container.</li>
+<li>Updating is one command.</li>
+</ul>
+<p><strong>Docker Compose</strong> lets you describe all your containers
+in one text file (<code>compose.yaml</code>) and start them all with one
+command. That's what this guide uses.</p>
+<h3 id="31-on-linux-ubuntu-debian-and-similar">3.1 On Linux (Ubuntu,
+Debian and similar)</h3>
+<p>Open a terminal and run these one at a time.</p>
+<p>Install Docker using Docker's official install script:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://get.docker.com <span class="at">-o</span> get-docker.sh</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sh get-docker.sh</span></code></pre></div>
+<p>Let your user run Docker without typing <code>sudo</code> every
+time:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> usermod <span class="at">-aG</span> docker <span class="va">$USER</span></span></code></pre></div>
+<p><strong>Log out and log back in</strong> (or reboot) so that takes
+effect. Then check it works:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> <span class="at">--version</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose version</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run hello-world</span></code></pre></div>
+<p>If the last command prints "Hello from Docker!", you're ready.</p>
+<h3 id="32-on-windows">3.2 On Windows</h3>
+<ol type="1">
+<li>Install <strong>Docker Desktop</strong> from Docker's website.
+During setup, keep <strong>"Use WSL 2"</strong> ticked. WSL 2 is a small
+Linux system built into Windows, and Docker runs inside it.</li>
+<li>Restart when asked, then open Docker Desktop and wait until it says
+it's running.</li>
+<li>Open <strong>PowerShell</strong> and run
+<code>docker compose version</code> to check.</li>
+</ol>
+<p>Windows notes:</p>
+<ul>
+<li>Keep everything (the <code>compose.yaml</code> file and the data
+folder) <strong>on one drive</strong>, and use paths like
+<code>C:/data</code> in the file instead of <code>/data</code>. The
+folder layout in section 4 still applies.</li>
+<li>Docker Desktop must be running for the apps to work. Set it to start
+when Windows starts (Docker Desktop &gt; Settings &gt; General).</li>
+<li>If something in this guide behaves strangely on Windows, especially
+file moves being slow, that's a known Windows limitation. A Linux
+machine avoids it.</li>
+</ul>
+<hr />
+<h2 id="4-make-the-folders-and-why-the-layout-matters">4. Make the
+folders (and why the layout matters)</h2>
+<h3 id="why-the-layout-matters">Why the layout matters</h3>
+<p>When a download finishes, Sonarr or Radarr needs to get the file from
+the downloads folder into your TV or movies folder. There are two ways
+that can happen:</p>
+<ul>
+<li><strong>The fast way:</strong> if both folders are on the
+<strong>same drive</strong> and the programs see them as <strong>one
+folder tree</strong>, the file is moved instantly (no copying at all),
+or for torrents it's <strong>hardlinked</strong>. A hardlink is a second
+name for the same file: the torrent program keeps sharing ("seeding") it
+from the downloads folder while your media player plays it from the TV
+folder, and it only takes up space once.</li>
+<li><strong>The slow way:</strong> if they're on different drives, or
+the programs are given them as two separate folders, every file gets
+<strong>fully copied</strong>. That's slow, and for torrents it uses
+double the space.</li>
+</ul>
+<p>The fix is simple: put <strong>everything under one main
+folder</strong>, called <code>data</code>, on <strong>one
+drive</strong>, and give every program that same <code>data</code>
+folder.</p>
+<h3 id="the-layout">The layout</h3>
+<pre class="text"><code>/data
+├── torrents          ← qBittorrent downloads here (Path B)
+│   ├── movies
+│   └── tv
+├── usenet            ← SABnzbd downloads here (Path A)
+│   ├── incomplete
+│   └── complete
+│       ├── movies
+│       └── tv
+└── media             ← your finished library; the media player reads this
+    ├── movies
+    └── tv</code></pre>
+<p>Program settings live in a separate folder,
+<code>/docker/appdata</code>, one subfolder per app.</p>
+<h3 id="create-them">Create them</h3>
+<p>On Linux, run (it's fine to create both the <code>usenet</code> and
+<code>torrents</code> folders even if you only use one):</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> mkdir <span class="at">-p</span> /data/<span class="dt">{torrents/{tv</span><span class="op">,</span><span class="dt">movies}</span><span class="op">,</span><span class="dt">usenet/{incomplete</span><span class="op">,</span><span class="dt">complete/{tv</span><span class="op">,</span><span class="dt">movies}}</span><span class="op">,</span><span class="dt">media/{tv</span><span class="op">,</span><span class="dt">movies}}</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> mkdir <span class="at">-p</span> /docker/appdata/<span class="dt">{prowlarr</span><span class="op">,</span><span class="dt">sonarr</span><span class="op">,</span><span class="dt">radarr</span><span class="op">,</span><span class="dt">sabnzbd</span><span class="op">,</span><span class="dt">gluetun</span><span class="op">,</span><span class="dt">qbittorrent}</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> mkdir <span class="at">-p</span> /docker/arr-stack</span></code></pre></div>
+<p>Give your user ownership of them:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> chown <span class="at">-R</span> <span class="va">$USER</span>:<span class="va">$USER</span> /data /docker</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> chmod <span class="at">-R</span> a=,a+rX,u+w,g+w /data</span></code></pre></div>
+<p>If you want <code>/data</code> on a second, bigger drive, mount that
+drive at <code>/data</code> first (or use a path on it, like
+<code>/mnt/bigdrive/data</code>) and use that path everywhere this guide
+says <code>/data</code>. Don't put it under your home folder
+(<code>/home/...</code>); the tighter permissions there cause
+problems.</p>
+<p>On Windows, create the same folders inside <code>C:\data</code> and
+<code>C:\docker\appdata</code> with File Explorer.</p>
+<hr />
+<h2 id="5-find-your-user-id-and-group-id">5. Find your user ID and group
+ID</h2>
+<p>The programs need to know which user to act as, so the files they
+create belong to you. On Linux, run:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">id</span></span></code></pre></div>
+<p>You'll see something like
+<code>uid=1000(alex) gid=1000(alex) ...</code>. Write down the two
+numbers: <strong>uid</strong> is your <strong>PUID</strong>,
+<strong>gid</strong> is your <strong>PGID</strong>. On a typical Ubuntu
+machine both are <code>1000</code>.</p>
+<p>On Windows you can leave both at <code>1000</code>.</p>
+<p>You also need your <strong>time zone</strong> name, for example
+<code>America/New_York</code>, <code>Europe/London</code> or
+<code>America/Chicago</code>.</p>
+<p>And your computer's <strong>local IP address</strong>, so you can
+open the apps from other devices. On Linux:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hostname</span> <span class="at">-I</span></span></code></pre></div>
+<p>The first number (for example <code>192.168.1.50</code>) is the one
+you want. On Windows, run <code>ipconfig</code> and look for "IPv4
+Address".</p>
+<hr />
+<h2 id="6-write-the-setup-file">6. Write the setup file</h2>
+<p>Everything is described in two text files in
+<code>/docker/arr-stack</code>:</p>
+<ul>
+<li><code>.env</code> holds your settings (IDs, time zone,
+passwords).</li>
+<li><code>compose.yaml</code> lists the programs.</li>
+</ul>
+<p>Go to the folder:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /docker/arr-stack</span></code></pre></div>
+<h3 id="61-the-env-file">6.1 The <code>.env</code> file</h3>
+<p>Create it with the <code>nano</code> text editor:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> .env</span></code></pre></div>
+<p>Paste this in, and change the values to yours:</p>
+<pre class="text"><code>PUID=1000
+PGID=1000
+TZ=America/New_York
+DATA=/data
+APPDATA=/docker/appdata</code></pre>
+<p>Save with <strong>Ctrl+O</strong>, <strong>Enter</strong>, then exit
+with <strong>Ctrl+X</strong>.</p>
+<h3 id="62-the-composeyaml-file">6.2 The <code>compose.yaml</code>
+file</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> compose.yaml</span></code></pre></div>
+<p>Paste in this <strong>base</strong> section. Everyone needs it:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">services</span><span class="kw">:</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">prowlarr</span><span class="kw">:</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">image</span><span class="kw">:</span><span class="at"> lscr.io/linuxserver/prowlarr:latest</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">container_name</span><span class="kw">:</span><span class="at"> prowlarr</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">environment</span><span class="kw">:</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> PUID=${PUID}</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> PGID=${PGID}</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> UMASK=002</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> TZ=${TZ}</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">volumes</span><span class="kw">:</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> ${APPDATA}/prowlarr:/config</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">ports</span><span class="kw">:</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> 9696:9696</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">restart</span><span class="kw">:</span><span class="at"> unless-stopped</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">sonarr</span><span class="kw">:</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">image</span><span class="kw">:</span><span class="at"> lscr.io/linuxserver/sonarr:latest</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">container_name</span><span class="kw">:</span><span class="at"> sonarr</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">environment</span><span class="kw">:</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> PUID=${PUID}</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> PGID=${PGID}</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> UMASK=002</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> TZ=${TZ}</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">volumes</span><span class="kw">:</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> ${APPDATA}/sonarr:/config</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> ${DATA}:/data</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">ports</span><span class="kw">:</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> 8989:8989</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">restart</span><span class="kw">:</span><span class="at"> unless-stopped</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">radarr</span><span class="kw">:</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">image</span><span class="kw">:</span><span class="at"> lscr.io/linuxserver/radarr:latest</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">container_name</span><span class="kw">:</span><span class="at"> radarr</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">environment</span><span class="kw">:</span></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> PUID=${PUID}</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> PGID=${PGID}</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> UMASK=002</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> TZ=${TZ}</span></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">volumes</span><span class="kw">:</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> ${APPDATA}/radarr:/config</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> ${DATA}:/data</span></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">ports</span><span class="kw">:</span></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> 7878:7878</span></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">restart</span><span class="kw">:</span><span class="at"> unless-stopped</span></span></code></pre></div>
+<p><strong>Don't save and close yet.</strong> Next, add the section for
+your path (7 for Usenet, 8 for torrents, or both) to the <strong>bottom
+of the same file</strong>, keeping the same indentation (two spaces
+before the service name).</p>
+<p>What the lines mean, so it isn't magic:</p>
+<ul>
+<li><code>image:</code> which program to download. The
+<code>lscr.io/linuxserver/...</code> images are well maintained and all
+work the same way.</li>
+<li><code>environment:</code> settings passed to the program.
+<code>UMASK=002</code> makes new files editable by your group.</li>
+<li><code>volumes:</code> connects a folder on your computer (left of
+the <code>:</code>) to a folder inside the container (right). Every app
+sees your data folder as <code>/data</code>, which is what keeps the
+fast moves working.</li>
+<li><code>ports:</code> makes the app's web page reachable.
+<code>8989:8989</code> means "port 8989 on this computer goes to port
+8989 in the container".</li>
+<li><code>restart: unless-stopped</code> starts it again after a
+reboot.</li>
+</ul>
+<p>YAML files are fussy about spaces. Use spaces, never tabs, and line
+things up exactly as shown.</p>
+<hr />
+<h2 id="7-path-a-usenet">7. Path A: Usenet</h2>
+<p>Add this to the bottom of <code>compose.yaml</code>:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">sabnzbd</span><span class="kw">:</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">image</span><span class="kw">:</span><span class="at"> lscr.io/linuxserver/sabnzbd:latest</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">container_name</span><span class="kw">:</span><span class="at"> sabnzbd</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">environment</span><span class="kw">:</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> PUID=${PUID}</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> PGID=${PGID}</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> UMASK=002</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> TZ=${TZ}</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">volumes</span><span class="kw">:</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> ${APPDATA}/sabnzbd:/config</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> ${DATA}/usenet:/data/usenet</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">ports</span><span class="kw">:</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> 8085:8080</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">restart</span><span class="kw">:</span><span class="at"> unless-stopped</span></span></code></pre></div>
+<p>SABnzbd's web page normally uses port 8080. Here it's opened on
+<strong>8085</strong> on your computer so it doesn't clash with
+qBittorrent if you also do Path B. Inside Docker it still uses 8080,
+which matters later.</p>
+<p>Have these ready from your sign-ups:</p>
+<ul>
+<li>From the <strong>Usenet provider:</strong> server address (like
+<code>news.example-provider.com</code>), port (usually
+<strong>563</strong> for SSL), username, password, number of
+connections.</li>
+<li>From each <strong>indexer:</strong> its API key (on your profile or
+API page on the indexer's site).</li>
+</ul>
+<p>If you're only doing Usenet, save and close the file
+(<strong>Ctrl+O</strong>, <strong>Enter</strong>,
+<strong>Ctrl+X</strong>) and go to section 9.</p>
+<hr />
+<h2 id="8-path-b-torrents-behind-a-vpn">8. Path B: Torrents behind a
+VPN</h2>
+<h3 id="81-get-your-vpn-details">8.1 Get your VPN details</h3>
+<p>Gluetun connects to your VPN for you. Each VPN company is set up
+slightly differently, so <strong>open Gluetun's wiki page for your
+provider</strong> (search for "gluetun wiki" plus your provider's name)
+and note which settings it needs.</p>
+<p>Most providers now use <strong>WireGuard</strong>, and you'll get the
+details by generating a WireGuard config file on your VPN account's
+website. It usually contains:</p>
+<ul>
+<li><code>PrivateKey</code></li>
+<li><code>Address</code> (looks like <code>10.x.x.x/32</code>)</li>
+<li>sometimes <code>PresharedKey</code></li>
+</ul>
+<p>Treat these like a password. Never share them or paste them into a
+wiki.</p>
+<p><strong>Port forwarding</strong> (optional, but makes torrents much
+faster): some providers give you a fixed port number in their website
+(you "forward a port"), and some hand one out automatically each time
+you connect. Your provider's Gluetun wiki page says which.</p>
+<h3 id="82-add-the-vpn-settings-to-env">8.2 Add the VPN settings to
+<code>.env</code></h3>
+<p>Add these lines to <code>.env</code> (<code>nano .env</code>), with
+your own values:</p>
+<pre class="text"><code>VPN_PROVIDER=&lt;provider name as Gluetun spells it, e.g. mullvad, protonvpn, airvpn&gt;
+WG_PRIVATE_KEY=&lt;PrivateKey from your WireGuard config&gt;
+WG_ADDRESSES=&lt;Address from your WireGuard config, e.g. 10.64.12.34/32&gt;
+WG_PRESHARED_KEY=&lt;PresharedKey if your config has one, otherwise leave empty&gt;
+VPN_COUNTRY=&lt;a country, e.g. United States&gt;
+FORWARDED_PORT=&lt;your forwarded port number, or 6881 if you don&#39;t have one&gt;</code></pre>
+<h3 id="83-add-gluetun-and-qbittorrent-to-composeyaml">8.3 Add Gluetun
+and qBittorrent to <code>compose.yaml</code></h3>
+<p>Add this to the bottom of <code>compose.yaml</code>:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">gluetun</span><span class="kw">:</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">image</span><span class="kw">:</span><span class="at"> qmcgaw/gluetun:latest</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">container_name</span><span class="kw">:</span><span class="at"> gluetun</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">cap_add</span><span class="kw">:</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> NET_ADMIN</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">devices</span><span class="kw">:</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> /dev/net/tun:/dev/net/tun</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">environment</span><span class="kw">:</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> TZ=${TZ}</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> VPN_SERVICE_PROVIDER=${VPN_PROVIDER}</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> VPN_TYPE=wireguard</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> WIREGUARD_PRIVATE_KEY=${WG_PRIVATE_KEY}</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> WIREGUARD_ADDRESSES=${WG_ADDRESSES}</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> WIREGUARD_PRESHARED_KEY=${WG_PRESHARED_KEY}</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> SERVER_COUNTRIES=${VPN_COUNTRY}</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> FIREWALL_VPN_INPUT_PORTS=${FORWARDED_PORT}</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">volumes</span><span class="kw">:</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> ${APPDATA}/gluetun:/gluetun</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">ports</span><span class="kw">:</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> 8080:8080</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">restart</span><span class="kw">:</span><span class="at"> unless-stopped</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">qbittorrent</span><span class="kw">:</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">image</span><span class="kw">:</span><span class="at"> lscr.io/linuxserver/qbittorrent:latest</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">container_name</span><span class="kw">:</span><span class="at"> qbittorrent</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">network_mode</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;service:gluetun&quot;</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">depends_on</span><span class="kw">:</span></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">gluetun</span><span class="kw">:</span></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">condition</span><span class="kw">:</span><span class="at"> service_healthy</span></span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">environment</span><span class="kw">:</span></span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> PUID=${PUID}</span></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> PGID=${PGID}</span></span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> UMASK=002</span></span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> TZ=${TZ}</span></span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> WEBUI_PORT=8080</span></span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> TORRENTING_PORT=${FORWARDED_PORT}</span></span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">volumes</span><span class="kw">:</span></span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> ${APPDATA}/qbittorrent:/config</span></span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> ${DATA}/torrents:/data/torrents</span></span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">restart</span><span class="kw">:</span><span class="at"> unless-stopped</span></span></code></pre></div>
+<p>Save and close.</p>
+<p>What's special here:</p>
+<ul>
+<li><code>network_mode: "service:gluetun"</code> puts qBittorrent
+<strong>inside</strong> Gluetun's network. It has no internet except
+through the VPN.</li>
+<li>That's why qBittorrent has <strong>no <code>ports:</code>
+section</strong>. Its web page (port 8080) is opened on the
+<strong>gluetun</strong> service instead, and the other apps reach
+qBittorrent by the name <code>gluetun</code>.</li>
+<li><code>depends_on ... service_healthy</code> makes qBittorrent wait
+until the VPN is connected.</li>
+<li><code>FIREWALL_VPN_INPUT_PORTS</code> and
+<code>TORRENTING_PORT</code> both use your forwarded port, so they
+always match.</li>
+<li>If your provider's wiki page lists different or extra settings (some
+use <code>VPN_PORT_FORWARDING=on</code> for automatic port forwarding,
+some use OpenVPN instead of WireGuard), follow the wiki. If your
+provider hands out a <strong>new port each time</strong>, you'll need to
+update qBittorrent's listening port when it changes; the Gluetun wiki
+covers automating this.</li>
+</ul>
+<hr />
+<h2 id="9-start-everything">9. Start everything</h2>
+<p>From the <code>/docker/arr-stack</code> folder:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose up <span class="at">-d</span></span></code></pre></div>
+<p>The first time, it downloads each program, which can take a few
+minutes. <code>-d</code> means "run in the background".</p>
+<p>Check they're all running:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose ps</span></code></pre></div>
+<p>Every line should say <code>running</code> (or <code>Up</code>).
+Gluetun may say <code>starting</code> for a minute while it
+connects.</p>
+<p><strong>Path B only, make sure the VPN is working:</strong></p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> logs gluetun <span class="at">--tail</span> 30</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> exec gluetun wget <span class="at">-qO-</span> https://ipinfo.io/ip</span></code></pre></div>
+<p>The second command prints the internet address qBittorrent will use.
+It should <strong>not</strong> be your home address. (Compare it with
+what a site like "what is my IP" shows on your normal browser.)</p>
+<hr />
+<h2 id="10-set-up-each-app-in-your-browser">10. Set up each app in your
+browser</h2>
+<p>On the computer running everything, open a browser and go to
+<code>http://localhost:&lt;port&gt;</code>. From another device on your
+home network, use the computer's IP address from section 5 instead, for
+example <code>http://192.168.1.50:8989</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>App</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Prowlarr</td>
+<td><code>http://localhost:9696</code></td>
+</tr>
+<tr class="even">
+<td>Sonarr</td>
+<td><code>http://localhost:8989</code></td>
+</tr>
+<tr class="odd">
+<td>Radarr</td>
+<td><code>http://localhost:7878</code></td>
+</tr>
+<tr class="even">
+<td>SABnzbd (Path A)</td>
+<td><code>http://localhost:8085</code></td>
+</tr>
+<tr class="odd">
+<td>qBittorrent (Path B)</td>
+<td><code>http://localhost:8080</code></td>
+</tr>
+</tbody>
+</table>
+<p>Set up the downloader first, then Sonarr and Radarr, then Prowlarr
+last (it needs the others to exist).</p>
+<h3 id="101-logging-in-the-first-time">10.1 Logging in the first
+time</h3>
+<p>Sonarr, Radarr and Prowlarr each show a <strong>Authentication
+Required</strong> box on first open. Choose:</p>
+<ul>
+<li>Authentication Method: <strong>Forms (Login Page)</strong></li>
+<li>Authentication Required: <strong>Enabled</strong></li>
+<li>Pick a username and password, and save.</li>
+</ul>
+<h3 id="102-finding-api-keys">10.2 Finding API keys</h3>
+<p>Apps talk to each other using <strong>API keys</strong>. In Sonarr,
+Radarr and Prowlarr, it's under <strong>Settings &gt; General &gt;
+Security &gt; API Key</strong>. Click in the box and copy it when a step
+asks for it.</p>
+<h3 id="103-path-a-sabnzbd">10.3 Path A: SABnzbd</h3>
+<ol type="1">
+<li>Open <code>http://localhost:8085</code>. A setup wizard starts.</li>
+<li>Enter your <strong>Usenet provider</strong> details: host, port
+<strong>563</strong>, tick <strong>SSL</strong>, username, password,
+connections. Click <strong>Test Server</strong>, then
+<strong>Next</strong>.</li>
+<li>Finish the wizard.</li>
+<li>Click the <strong>gear icon</strong> (Config) at the top.</li>
+<li><strong>Folders</strong> tab:
+<ul>
+<li>Temporary Download Folder: <code>/data/usenet/incomplete</code></li>
+<li>Completed Download Folder: <code>/data/usenet/complete</code></li>
+<li>Click <strong>Save Changes</strong>.</li>
+</ul></li>
+<li><strong>Categories</strong> tab: add a category named
+<code>tv</code> with folder <code>tv</code>, and one named
+<code>movies</code> with folder <code>movies</code>. Save each.</li>
+<li><strong>Special</strong> tab: find <strong>host_whitelist</strong>,
+add <code>, sabnzbd</code> to the end of whatever is there (so Sonarr
+can reach it by name). Save, then restart SABnzbd from the top
+menu.</li>
+<li><strong>General</strong> tab: copy the <strong>API Key</strong>.
+You'll need it in 10.5.</li>
+</ol>
+<h3 id="104-path-b-qbittorrent">10.4 Path B: qBittorrent</h3>
+<ol type="1">
+<li><p>Get the first-time password. qBittorrent makes a temporary one on
+first start:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> logs qbittorrent</span></code></pre></div>
+<p>Look for a line mentioning the <strong>administrator
+password</strong>. The username is <code>admin</code>.</p></li>
+<li><p>Open <code>http://localhost:8080</code> and log in.</p></li>
+<li><p>Click the <strong>gear icon</strong> (Options). In <strong>Web
+UI</strong>, set a new password you'll remember and click
+<strong>Save</strong>. (If you skip this, a new temporary password is
+made every restart.)</p></li>
+<li><p><strong>Downloads</strong> section:</p>
+<ul>
+<li>Default Torrent Management Mode: <strong>Automatic</strong></li>
+<li>Default Save Path: <code>/data/torrents</code></li>
+<li>Leave "Keep incomplete torrents in" <strong>unticked</strong>.</li>
+<li>Save.</li>
+</ul></li>
+<li><p><strong>Connection</strong> section: the "Port used for incoming
+connections" should show your forwarded port. <strong>Untick</strong>
+"Use UPnP / NAT-PMP". Save.</p></li>
+<li><p><strong>Advanced</strong> section: set <strong>Network
+interface</strong> to <code>tun0</code>. This is a second safety lock so
+qBittorrent only uses the VPN. Save.</p></li>
+<li><p><strong>BitTorrent</strong> section: decide how long to keep
+sharing (seeding) finished downloads, for example stop at a ratio of 1
+or after a set time. Private trackers have their own rules.</p></li>
+<li><p>Back on the main screen, in the left panel, right-click
+<strong>Categories &gt; Add category</strong>:</p>
+<ul>
+<li>Category <code>tv</code>, save path <code>tv</code></li>
+<li>Category <code>movies</code>, save path <code>movies</code></li>
+</ul></li>
+</ol>
+<h3 id="105-sonarr">10.5 Sonarr</h3>
+<p>Open <code>http://localhost:8989</code>. In the left menu, click
+<strong>Settings</strong>. At the top, click <strong>Show
+Advanced</strong> so all options appear.</p>
+<p><strong>Media Management</strong></p>
+<ol type="1">
+<li>Tick <strong>Rename Episodes</strong>. (Leave the naming format as
+is, or look up the TRaSH Guides naming recommendations later.)</li>
+<li>Under <strong>Importing</strong>, make sure <strong>Use Hardlinks
+instead of Copy</strong> is ticked.</li>
+<li>Scroll to <strong>Root Folders</strong>, click <strong>Add Root
+Folder</strong>, choose <code>/data/media/tv</code>, and click
+<strong>OK</strong>.</li>
+<li>Click <strong>Save Changes</strong> at the top.</li>
+</ol>
+<p><strong>Download Clients</strong></p>
+<p>Click the <strong>+</strong> button and pick your downloader.</p>
+<p>Path A, <strong>SABnzbd</strong>:</p>
+<ul>
+<li>Name: <code>SABnzbd</code></li>
+<li>Host: <code>sabnzbd</code></li>
+<li>Port: <code>8080</code> (the port inside Docker,
+<strong>not</strong> 8085)</li>
+<li>API Key: from SABnzbd</li>
+<li>Category: <code>tv</code></li>
+<li>Click <strong>Test</strong>, then <strong>Save</strong>.</li>
+</ul>
+<p>Path B, <strong>qBittorrent</strong>:</p>
+<ul>
+<li>Name: <code>qBittorrent</code></li>
+<li>Host: <code>gluetun</code> (because qBittorrent lives inside
+Gluetun)</li>
+<li>Port: <code>8080</code></li>
+<li>Username: <code>admin</code>, Password: the one you set</li>
+<li>Category: <code>tv</code></li>
+<li>Click <strong>Test</strong>, then <strong>Save</strong>.</li>
+</ul>
+<p>Leave <strong>Completed Download Handling</strong> switched on (it's
+on the same page).</p>
+<p>You do <strong>not</strong> need "Remote Path Mappings". If something
+tells you to add one, the folders are set up differently between apps;
+recheck section 4 and the <code>volumes:</code> lines.</p>
+<p><strong>Connect to your media player (optional)</strong></p>
+<p>If you use Jellyfin or Emby: in the player, create an API key
+(Jellyfin: <strong>Dashboard &gt; API Keys &gt; +</strong>). In Sonarr,
+go to <strong>Settings &gt; Connect &gt; + &gt; Emby /
+Jellyfin</strong>, enter the player's address and port (Jellyfin uses
+8096) and the API key, turn on <strong>Update Library</strong>, then
+<strong>Test</strong> and <strong>Save</strong>. For Plex, pick
+<strong>Plex Media Server</strong> instead and sign in. This tells your
+player to refresh right after each import.</p>
+<p>Your media player must be able to see <code>/data/media</code> too.
+If it runs in Docker, add <code>- /data/media:/data/media</code> to its
+<code>volumes:</code>, then point its TV library at
+<code>/data/media/tv</code> and its movie library at
+<code>/data/media/movies</code>.</p>
+<h3 id="106-radarr">10.6 Radarr</h3>
+<p>Same as Sonarr, with these differences:</p>
+<ul>
+<li>Root folder: <code>/data/media/movies</code></li>
+<li>Tick <strong>Rename Movies</strong> instead of Rename Episodes.</li>
+<li>Download client category: <code>movies</code></li>
+<li>Copy Radarr's own API key when Prowlarr asks for it.</li>
+</ul>
+<h3 id="107-prowlarr">10.7 Prowlarr</h3>
+<p>Open <code>http://localhost:9696</code>.</p>
+<p><strong>Connect Sonarr and Radarr</strong></p>
+<ol type="1">
+<li><strong>Settings &gt; Apps</strong>, click <strong>+</strong>,
+choose <strong>Sonarr</strong>.
+<ul>
+<li>Prowlarr Server: <code>http://prowlarr:9696</code></li>
+<li>Sonarr Server: <code>http://sonarr:8989</code></li>
+<li>API Key: Sonarr's key</li>
+<li>Sync Level: <strong>Full Sync</strong></li>
+<li><strong>Test</strong>, then <strong>Save</strong>.</li>
+</ul></li>
+<li>Do it again for <strong>Radarr</strong>, with Radarr Server
+<code>http://radarr:7878</code> and Radarr's key.</li>
+</ol>
+<p><strong>Add indexers</strong></p>
+<ol type="1">
+<li>Click <strong>Indexers</strong> in the left menu, then <strong>Add
+Indexer</strong>.</li>
+<li>Search for your indexer by name.
+<ul>
+<li>Path A: pick your Usenet indexer and paste its API key.</li>
+<li>Path B: pick your torrent site. Private sites need your login or a
+key from that site.</li>
+</ul></li>
+<li>Click <strong>Test</strong>, then <strong>Save</strong>.</li>
+</ol>
+<p>Within a minute, the indexers appear by themselves in Sonarr and
+Radarr (<strong>Settings &gt; Indexers</strong> there). You never add
+indexers directly in Sonarr or Radarr.</p>
+<p>Some public torrent sites block automated searches with a "checking
+your browser" page. Prowlarr will say an indexer needs
+<strong>FlareSolverr</strong> if so. Skip that indexer for now; it's an
+extra add-on you can look up later.</p>
+<h3 id="108-doing-both-usenet-and-torrents">10.8 Doing both Usenet and
+torrents?</h3>
+<p>Add both download clients in Sonarr and Radarr. Then in each, go to
+<strong>Settings &gt; Profiles &gt; Delay Profiles</strong>, edit the
+default one and set <strong>Preferred Protocol</strong> to
+<strong>Usenet</strong>. Torrents are then used only when Usenet doesn't
+have something.</p>
+<hr />
+<h2 id="11-add-your-first-show-and-movie">11. Add your first show and
+movie</h2>
+<h3 id="sonarr">Sonarr</h3>
+<ol type="1">
+<li>Click <strong>Series &gt; Add New</strong>.</li>
+<li>Type a show name and pick it from the results.</li>
+<li>Fill in:
+<ul>
+<li><strong>Root Folder:</strong> <code>/data/media/tv</code></li>
+<li><strong>Monitor:</strong> what to download. <strong>All
+Episodes</strong>, <strong>Future Episodes</strong> (only new ones), or
+<strong>None</strong> (just track it).</li>
+<li><strong>Quality Profile:</strong> start with
+<strong>HD-1080p</strong> (or <strong>Any</strong> to test).</li>
+<li>Tick <strong>Start search for missing episodes</strong>.</li>
+</ul></li>
+<li>Click <strong>Add</strong>.</li>
+<li>Click <strong>Activity</strong> in the left menu to watch it get
+sent to the downloader, download, and import.</li>
+</ol>
+<h3 id="radarr">Radarr</h3>
+<ol type="1">
+<li><strong>Movies &gt; Add New</strong>, search for a movie, pick
+it.</li>
+<li>Root Folder <code>/data/media/movies</code>, Monitor <strong>Movie
+Only</strong>, Quality Profile <strong>HD-1080p</strong>, tick
+<strong>Start search for missing movie</strong>.</li>
+<li><strong>Add Movie</strong>, then watch
+<strong>Activity</strong>.</li>
+</ol>
+<h3 id="quality-profiles-in-one-minute">Quality profiles in one
+minute</h3>
+<p>A <strong>quality profile</strong> says which versions you'll accept
+and which you prefer. In <strong>Settings &gt; Profiles</strong>, open
+one to see a list of qualities. Ticked ones are allowed; higher in the
+list is preferred. <strong>Upgrade Until</strong> is where it stops
+looking for a better copy. If downloads are huge, go to <strong>Settings
+&gt; Quality</strong> and lower the maximum size for the qualities you
+use. That's all you need to start. The TRaSH Guides website has detailed
+recommended profiles once you're comfortable.</p>
+<h3 id="already-have-a-library">Already have a library?</h3>
+<p>If you already have shows or movies, put them in
+<code>/data/media/tv</code> and <code>/data/media/movies</code> (one
+folder per show or movie), then use <strong>Series &gt; Library
+Import</strong> in Sonarr and <strong>Movies &gt; Library
+Import</strong> in Radarr. Choose <strong>Monitor: None</strong> or
+<strong>Future</strong> at first so it doesn't start downloading
+everything at once.</p>
+<hr />
+<h2 id="12-checking-it-works">12. Checking it works</h2>
+<ul>
+<li><p><strong>Activity</strong> in Sonarr/Radarr shows the queue. When
+something finishes, it disappears from the queue and shows under
+<strong>History</strong>.</p></li>
+<li><p>The file should appear in
+<code>/data/media/tv/&lt;Show&gt;/Season 01/</code> with a clean
+name.</p></li>
+<li><p><strong>Usenet:</strong> the <code>/data/usenet/complete</code>
+folder should be empty again after the import, because the file was
+moved.</p></li>
+<li><p><strong>Torrents:</strong> check the hardlink worked:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> <span class="st">&quot;/data/media/tv/&lt;Show Name&gt;/Season 01/&quot;</span></span></code></pre></div>
+<p>The number right after the permissions (for example
+<code>-rw-rw-r-- 2 ...</code>) is the link count. <strong>2</strong>
+means the torrent copy and the library copy are the same file, taking
+space once. <strong>1</strong> means it was copied; see
+Troubleshooting.</p></li>
+</ul>
+<hr />
+<h2 id="13-keeping-it-updated">13. Keeping it updated</h2>
+<p>From <code>/docker/arr-stack</code>:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose pull      <span class="co"># download newer versions</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose up <span class="at">-d</span>     <span class="co"># restart anything that changed</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> image prune <span class="at">-f</span>    <span class="co"># delete old versions to free space</span></span></code></pre></div>
+<p>Doing this once a month is plenty. Your settings are kept in
+<code>/docker/appdata</code>, so updates don't lose anything. Back up
+that folder now and then.</p>
+<p>Other handy commands:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose ps                 <span class="co"># what&#39;s running</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose logs <span class="at">-f</span> sonarr     <span class="co"># live log for one app (Ctrl+C to stop)</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose restart sonarr     <span class="co"># restart one app</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose down               <span class="co"># stop everything</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose up <span class="at">-d</span>              <span class="co"># start everything</span></span></code></pre></div>
+<hr />
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>docker: permission denied</code></td>
+<td>You didn't log out and back in after <code>usermod</code> in section
+3.1. Do that, or reboot.</td>
+</tr>
+<tr class="even">
+<td><code>docker compose up</code> shows a YAML error</td>
+<td>Indentation is off. Use spaces, not tabs, and make each new service
+line up with <code>sonarr:</code> (two spaces in).</td>
+</tr>
+<tr class="odd">
+<td>An app's web page won't open</td>
+<td>Run <code>docker compose ps</code>. If it isn't running, read its
+log with <code>docker compose logs &lt;name&gt;</code>. Check you're
+using the right port, and <code>http://</code> not
+<code>https://</code>.</td>
+</tr>
+<tr class="even">
+<td>qBittorrent page won't open</td>
+<td>Gluetun isn't connected yet. Check <code>docker logs gluetun</code>.
+Usually a wrong key, address or provider name in <code>.env</code>.</td>
+</tr>
+<tr class="odd">
+<td>Sonarr's <strong>Test</strong> fails for SABnzbd</td>
+<td>Use host <code>sabnzbd</code> and port <code>8080</code> (not 8085),
+and add <code>sabnzbd</code> to SABnzbd's
+<strong>host_whitelist</strong> (section 10.3, step 7).</td>
+</tr>
+<tr class="even">
+<td>Sonarr's <strong>Test</strong> fails for qBittorrent</td>
+<td>Use host <code>gluetun</code>, port <code>8080</code>, and the
+password you set.</td>
+</tr>
+<tr class="odd">
+<td>"Access denied" or "permission" errors</td>
+<td>The PUID/PGID in <code>.env</code> don't match the owner of
+<code>/data</code>. Run <code>id</code> and <code>ls -ln /data</code>,
+make them match, and rerun the <code>chown</code> command from section
+4.</td>
+</tr>
+<tr class="even">
+<td>Downloads finish but never import</td>
+<td>Look at <strong>Activity</strong> for a message. Usually the
+downloader saved outside <code>/data/...</code>; check its folder
+settings and categories.</td>
+</tr>
+<tr class="odd">
+<td>Imports are slow, or torrents use double space</td>
+<td>The fast moves aren't happening. Every app must use the single
+<code>/data</code> folder on one drive, exactly as in section 4.</td>
+</tr>
+<tr class="even">
+<td>Torrents are very slow or show "firewalled"</td>
+<td>Port forwarding isn't working. Check the forwarded port in
+<code>.env</code> matches your VPN account, and follow your provider's
+Gluetun wiki page.</td>
+</tr>
+<tr class="odd">
+<td>qBittorrent stopped after the VPN reconnected</td>
+<td>Restart it: <code>docker compose restart qbittorrent</code>.</td>
+</tr>
+<tr class="even">
+<td>Prowlarr's indexers don't show in Sonarr/Radarr</td>
+<td>In Prowlarr <strong>Settings &gt; Apps</strong>, click each app and
+<strong>Test</strong>. Check the API keys and that the addresses use the
+container names (<code>http://sonarr:8989</code>).</td>
+</tr>
+<tr class="odd">
+<td>Usenet downloads fail with "missing articles"</td>
+<td>That copy is incomplete on your provider. Sonarr/Radarr will try
+another one automatically.</td>
+</tr>
+<tr class="even">
+<td>Nothing is found at all</td>
+<td>Check the indexer works in Prowlarr (<strong>Indexers</strong>,
+click <strong>Test</strong>). Try quality profile <strong>Any</strong>
+to rule out a too-strict profile.</td>
+</tr>
+</tbody>
+</table>
+<p>Good places to read more: the <strong>Servarr Wiki</strong> (official
+docs for Sonarr, Radarr and Prowlarr), <strong>TRaSH Guides</strong>
+(recommended settings and folder layouts), the
+<strong>linuxserver.io</strong> docs for each image, and the
+<strong>Gluetun wiki</strong> for VPN providers.</p>
+<hr />
+<h2 id="15-glossary">15. Glossary</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>API key</strong></td>
+<td>A long password that lets one program talk to another.</td>
+</tr>
+<tr class="even">
+<td><strong>Category</strong></td>
+<td>A label in the downloader (<code>tv</code>, <code>movies</code>) so
+Sonarr and Radarr each only pick up their own downloads.</td>
+</tr>
+<tr class="odd">
+<td><strong>Container</strong></td>
+<td>A sealed box that runs one program with everything it needs.</td>
+</tr>
+<tr class="even">
+<td><strong>Docker</strong></td>
+<td>The software that runs containers.</td>
+</tr>
+<tr class="odd">
+<td><strong>Docker Compose</strong></td>
+<td>A way to describe several containers in one file
+(<code>compose.yaml</code>) and start them together.</td>
+</tr>
+<tr class="even">
+<td><strong>Download client</strong></td>
+<td>The program that does the downloading (SABnzbd or qBittorrent).</td>
+</tr>
+<tr class="odd">
+<td><strong>Hardlink</strong></td>
+<td>A second name for the same file. Both names point to the same data,
+so it only uses disk space once.</td>
+</tr>
+<tr class="even">
+<td><strong>Image</strong></td>
+<td>The packaged program Docker downloads to create a container.</td>
+</tr>
+<tr class="odd">
+<td><strong>Indexer</strong></td>
+<td>A search site. For Usenet, a paid catalog of what's on Usenet; for
+torrents, a torrent site or tracker.</td>
+</tr>
+<tr class="even">
+<td><strong>Port</strong></td>
+<td>A numbered door on a computer. Each app's web page uses its own
+(Sonarr is 8989).</td>
+</tr>
+<tr class="odd">
+<td><strong>Port forwarding</strong></td>
+<td>Letting other people connect in to you through the VPN. Makes
+torrents faster.</td>
+</tr>
+<tr class="even">
+<td><strong>PUID / PGID</strong></td>
+<td>Your user and group ID numbers, so files the apps create belong to
+you.</td>
+</tr>
+<tr class="odd">
+<td><strong>Quality profile</strong></td>
+<td>The rules for which versions of a show or movie you'll accept and
+prefer.</td>
+</tr>
+<tr class="even">
+<td><strong>Root folder</strong></td>
+<td>Where Sonarr or Radarr keeps your finished library
+(<code>/data/media/tv</code>, <code>/data/media/movies</code>).</td>
+</tr>
+<tr class="odd">
+<td><strong>Seeding</strong></td>
+<td>Continuing to share a finished torrent with others.</td>
+</tr>
+<tr class="even">
+<td><strong>Tracker</strong></td>
+<td>A torrent site, often private and invite-only, that coordinates
+who's sharing what.</td>
+</tr>
+<tr class="odd">
+<td><strong>Usenet</strong></td>
+<td>An old internet network of servers that store files. You pay a
+provider for access.</td>
+</tr>
+<tr class="even">
+<td><strong>Usenet provider</strong></td>
+<td>The company whose servers you download from.</td>
+</tr>
+<tr class="odd">
+<td><strong>Volume</strong></td>
+<td>A link between a folder on your computer and a folder inside a
+container.</td>
+</tr>
+<tr class="even">
+<td><strong>VPN</strong></td>
+<td>A service that hides your real internet address by sending your
+traffic through its servers.</td>
+</tr>
+<tr class="odd">
+<td><strong>WireGuard</strong></td>
+<td>A modern, fast VPN connection type that most providers support.</td>
+</tr>
+<tr class="even">
+<td><strong>YAML</strong></td>
+<td>The text format <code>compose.yaml</code> is written in. Spaces
+matter.</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
